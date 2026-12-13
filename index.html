@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de formatos GIANTX</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --bg:#0f1115; --panel:#181b22; --line:#2a2f3a; --fg:#eef0f4; --muted:#9aa3b2; --acc:#3b82f6; --new:#f59e0b; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f7f9; --panel:#fff; --line:#e3e6ec; --fg:#14161b; --muted:#5d6675; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding:24px 28px 8px; }
+  h1 { margin:0 0 4px; font-size:24px; font-weight:600; }
+  .lead { color:var(--muted); margin:0; }
+  .filters { display:flex; flex-wrap:wrap; gap:10px; padding:16px 28px; position:sticky; top:0; background:var(--bg); z-index:5; border-bottom:1px solid var(--line); }
+  .filters label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:4px; }
+  select { background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font:inherit; min-width:160px; }
+  .count { align-self:flex-end; color:var(--muted); font-size:12px; margin-left:auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:18px; padding:20px 28px 40px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .player { background:#000; display:flex; justify-content:center; }
+  .player iframe { border:0; width:100%; max-width:340px; height:600px; display:block; }
+  .player.ig iframe { height:640px; }
+  .info { padding:12px 14px 14px; display:flex; flex-direction:column; gap:6px; }
+  .top { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+  .acct { font-weight:600; }
+  .meta { color:var(--muted); font-size:12px; }
+  .stats { display:flex; gap:14px; font-variant-numeric:tabular-nums; }
+  .stats b { font-size:18px; }
+  .stats span { color:var(--muted); font-size:12px; display:block; }
+  .tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(245,158,11,.15); color:var(--new); border:1px solid rgba(245,158,11,.4); width:fit-content; }
+  .chip { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .tema { margin:2px 0 0; }
+  .rep { font-size:12px; color:var(--muted); }
+  .rep.si { color:#22c55e; }
+  a { color:var(--acc); }
+  .empty { padding:40px 28px; color:var(--muted); }
+  footer { padding:0 28px 28px; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Radar de formatos GIANTX</h1>
+  <p class="lead">Publicaciones destacadas de cuentas de videojuegos y esports (más de 3 veces la mediana de su cuenta). Se actualiza de lunes a viernes. Pulsa play para verlas aquí mismo.</p>
+</header>
+
+<div class="filters">
+  <label>Radar <select id="f-semana"></select></label>
+  <label>Juego <select id="f-juego"><option value="">Todos</option></select></label>
+  <label>Plataforma <select id="f-plat"><option value="">Todas</option><option>TikTok</option><option>Instagram</option></select></label>
+  <span class="count" id="count"></span>
+</div>
+
+<main class="grid" id="grid"><p class="empty">Cargando…</p></main>
+<footer id="pie"></footer>
+
+<script>
+{
+// Los datos salen de la hoja de Google "Radar GIANTX – web" (la actualiza la tarea semanal).
+const HOJA = '1k52UpEYQWdg33yXLNFbK5GK0-dwmfX0sxbYwRdVQkBg';
+let RADAR = [];
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + ' M' : n >= 1e3 ? (n/1e3).toFixed(n >= 1e5 ? 0 : 1).replace('.', ',').replace(',0', '') + ' mil' : String(n);
+const fecha = s => s.split('-').reverse().join('/');
+
+function embedUrl(r) {
+  if (r.plataforma === 'TikTok') {
+    const m = r.enlace.match(/video\/(\d+)/); return m ? `https://www.tiktok.com/player/v1/${m[1]}?music_info=1&description=1&rel=0` : null;
+  }
+  const m = r.enlace.match(/\/(reel|p)\/([^/?]+)/); return m ? `https://www.instagram.com/${m[1]}/${m[2]}/embed/` : null;
+}
+const selSem = document.getElementById('f-semana');
+const txt = c => c == null || c.v == null ? '' : String(c.v);
+const num = c => { if (!c || c.v == null) return 0; if (typeof c.v === 'number') return c.v; return parseFloat(String(c.v).replace(/\./g, '').replace(',', '.')) || 0; };
+const dia = c => { const v = txt(c); const m = v.match(/^Date\((\d+),(\d+),(\d+)/); return m ? `${m[1]}-${String(+m[2] + 1).padStart(2, '0')}-${m[3].padStart(2, '0')}` : v; };
+
+function draw() {
+  const sem = selSem.value, juego = document.getElementById('f-juego').value, plat = document.getElementById('f-plat').value;
+  const rows = RADAR.filter(r => (!sem || r.semana === sem) && (!juego || r.juego === juego) && (!plat || r.plataforma === plat)
+    )
+    .sort((a, b) => b.semana.localeCompare(a.semana) || b.veces - a.veces);
+  const grid = document.getElementById('grid');
+  grid.replaceChildren();
+  document.getElementById('count').textContent = rows.length + (rows.length === 1 ? ' publicación' : ' publicaciones');
+  if (!rows.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'No hay publicaciones con estos filtros.'; grid.appendChild(p); return; }
+  for (const r of rows) {
+    const card = document.createElement('article'); card.className = 'card';
+    const pl = document.createElement('div'); pl.className = 'player' + (r.plataforma === 'Instagram' ? ' ig' : '');
+    const src = embedUrl(r);
+    if (src) { const f = document.createElement('iframe'); f.src = src; f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = r.tema; pl.appendChild(f); }
+    card.appendChild(pl);
+    const info = document.createElement('div'); info.className = 'info';
+    const top = document.createElement('div'); top.className = 'top';
+    const a = document.createElement('span'); a.className = 'acct'; a.textContent = r.cuenta;
+    const m = document.createElement('span'); m.className = 'meta'; m.textContent = `${r.plataforma} · ${fecha(r.fecha)}`;
+    top.append(a, m); info.appendChild(top);
+    const st = document.createElement('div'); st.className = 'stats';
+    for (const [v, l] of [[fmt(r.repro), 'reproducciones'], [String(r.veces).replace('.', ',') + '×', 'su mediana']]) { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = v; const s = document.createElement('span'); s.textContent = l; d.append(b, s); st.appendChild(d); }
+    info.appendChild(st);
+    const chips = document.createElement('div'); chips.style.display = 'flex'; chips.style.gap = '6px'; chips.style.flexWrap = 'wrap';
+    const c1 = document.createElement('span'); c1.className = 'chip'; c1.textContent = r.juego || '—';
+    const c2 = document.createElement('span'); c2.className = 'chip'; c2.textContent = r.formato;
+    chips.append(c1, c2);
+    info.appendChild(chips);
+    const tema = document.createElement('p'); tema.className = 'tema'; tema.textContent = r.tema; info.appendChild(tema);
+    const link = document.createElement('a'); link.href = r.enlace; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Abrir en ' + r.plataforma; link.className = 'meta'; info.appendChild(link);
+    card.appendChild(info);
+    grid.appendChild(card);
+  }
+}
+['f-semana', 'f-juego', 'f-plat'].forEach(id => document.getElementById(id).addEventListener('change', draw));
+
+window.radarDatos = resp => {
+  if (resp.status === 'error') { document.getElementById('grid').innerHTML = '<p class="empty">No se pudo leer la hoja de datos. Comprueba que está compartida como «Cualquier persona con el enlace: lector».</p>'; return; }
+  RADAR = resp.table.rows.map(r => r.c).filter(c => c && txt(c[9])).map(c => ({
+    semana: dia(c[0]), cuenta: txt(c[1]), plataforma: txt(c[2]), juego: txt(c[3]), fecha: dia(c[4]),
+    repro: num(c[5]), veces: num(c[6]), formato: txt(c[7]), tema: txt(c[8]), enlace: txt(c[9])
+  }));
+  const semanas = [...new Set(RADAR.map(r => r.semana))].sort().reverse();
+  selSem.replaceChildren(new Option('Todos los días', ''));
+  semanas.forEach((s, i) => selSem.add(new Option(fecha(s), s, false, i === 0)));
+  const selJ = document.getElementById('f-juego');
+  [...new Set(RADAR.map(r => r.juego).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')).forEach(j => selJ.add(new Option(j, j)));
+  selSem.value = semanas[0] || '';
+  document.getElementById('pie').textContent = semanas[0] ? 'Último radar: ' + fecha(semanas[0]) + '.' : '';
+  draw();
+};
+const sc = document.createElement('script');
+sc.src = `https://docs.google.com/spreadsheets/d/${HOJA}/gviz/tq?tqx=out:json;responseHandler:radarDatos&headers=1&t=${Date.now()}`;
+sc.onerror = () => { document.getElementById('grid').innerHTML = '<p class="empty">No se pudo cargar la hoja de datos.</p>'; };
+document.head.appendChild(sc);
+}
+</script>
+</body>
+</html>
