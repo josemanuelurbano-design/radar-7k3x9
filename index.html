@@ -38,7 +38,7 @@ button,select{font:inherit;color:inherit}
 <header class="cab">
   <div>
     <h1>Radar de formatos</h1>
-    <p>Lo que está rindiendo más de 3 veces lo normal: todo lo de Valorant, Delta Force y EVA, y memes y piezas de esports de otros juegos. Se actualiza de lunes a viernes.</p>
+    <p>Lo que está rindiendo más del doble de lo normal: todo lo de Valorant, Delta Force y EVA, y memes y piezas de esports de otros juegos. Se actualiza de lunes a viernes.</p>
   </div>
   <div class="resumen" id="kpis"></div>
 </header>
@@ -59,7 +59,7 @@ select{appearance:none;background:var(--papel) url("data:image/svg+xml,%3Csvg xm
     <div class="fila">
       <select id="f-periodo" aria-label="Periodo"></select>
       <select id="f-plat" aria-label="Plataforma"><option value="">TikTok e Instagram</option><option>TikTok</option><option>Instagram</option></select>
-      <select id="f-modo" aria-label="Qué mostrar"><option value="">Todos los destacados</option><option value="si">Solo replicables</option><option value="nuevo">Solo formatos nuevos</option></select>
+      <select id="f-modo" aria-label="Qué mostrar"><option value="">Todos los destacados</option><option value="si">Solo replicables</option><option value="nuevo">Solo formatos nuevos</option><option value="tend">Solo tendencias</option><option value="hacemos">Solo lo que hacemos</option></select>
       <select id="f-orden" aria-label="Orden"><option value="veces">Más veces su mediana</option><option value="repro">Más reproducciones</option><option value="fecha">Más recientes</option></select>
       <span class="cuenta-n" id="count"></span>
     </div>
@@ -71,6 +71,7 @@ select{appearance:none;background:var(--papel) url("data:image/svg+xml,%3Csvg xm
 .mesa{max-width:1320px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 22px;align-items:start}
 .pieza{background:var(--papel);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--linea)}
 .video{background:#000;height:560px;display:flex;justify-content:center}
+.video.foto{height:620px;background:#fff}
 .video iframe{border:0;width:100%;max-width:330px;height:100%}
 .marcador{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
 .bug{background:var(--directo);color:#fff;padding:5px 10px 3px;border-radius:4px;font:900 32px/1 var(--marcador);letter-spacing:.01em}
@@ -93,6 +94,33 @@ select{appearance:none;background:var(--papel) url("data:image/svg+xml,%3Csvg xm
 .vacio{grid-column:1/-1;color:var(--gris);padding:48px 0;text-align:center}
 .pie{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 36px;color:var(--gris);font-size:13px}
 </style>
+<style>
+.modas{max-width:1320px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 0}
+.modas h2{margin:0 0 4px;font:900 34px/1 var(--marcador)}
+.modas>p{margin:0 0 14px;color:var(--gris);font-size:14px}
+.modas-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.moda{background:var(--tinta);color:var(--papel);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border-top:5px solid var(--directo)}
+.moda.baja{border-top-color:#8A909C}
+.moda h3{margin:0;font:700 26px/1.05 var(--marcador)}
+.moda .estado{font-size:13px;font-weight:600;color:#FF8A98}
+.moda.baja .estado{color:#B9BEC8}
+.moda dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13.5px}
+.moda dt{color:#B9BEC8}
+.moda dd{margin:0}
+.moda .idea{margin:0;font-size:14px;padding:8px 10px;background:#24272F;border-radius:4px}
+.moda button{align-self:flex-start;background:var(--papel);color:var(--tinta);border:0;border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
+.moda button[aria-pressed=true]{background:var(--directo);color:#fff}
+.hacer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.hacer a{font-size:13px;font-weight:600;border:1px solid var(--tinta);border-radius:6px;padding:6px 10px;text-decoration:none}
+.sello{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:4px;background:#FFF1C2;color:#5C4500}
+.sello.publicada{background:#EAF5F0;color:var(--aprobado)}
+.sello.descartada{background:#F3F4F6;color:var(--gris)}
+</style>
+<section class="modas" id="modas" hidden aria-labelledby="modas-t">
+  <h2 id="modas-t">Tendencias activas</h2>
+  <p>Formatos que están saliendo en varias cuentas a la vez en los últimos 14 días. Mejor publicar la versión GIANTX en 24–48 horas.</p>
+  <div class="modas-lista" id="modas-lista"></div>
+</section>
 <main class="mesa" id="grid"><p class="vacio">Cargando el radar…</p></main>
 <footer class="pie" id="pie"></footer>
 
@@ -101,7 +129,7 @@ select{appearance:none;background:var(--papel) url("data:image/svg+xml,%3Csvg xm
 // Datos: hoja de Google "Radar GIANTX – web" (la rellena la tarea diaria del radar).
 const HOJA = '1k52UpEYQWdg33yXLNFbK5GK0-dwmfX0sxbYwRdVQkBg';
 const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-let RADAR = [], juegoSel = '';
+let RADAR = [], juegoSel = '', tendSel = '';
 const $ = id => document.getElementById(id);
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const desde = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
@@ -112,6 +140,8 @@ const txt = c => c == null || c.v == null ? '' : String(c.v);
 const num = c => { if (!c || c.v == null) return 0; if (typeof c.v === 'number') return c.v; const s = String(c.v).trim(); return parseFloat(s.includes(',') && !s.includes('.') ? s.replace(',', '.') : s.replace(/,/g, '')) || 0; };
 const dia = c => { const v = txt(c); const m = v.match(/^Date\((\d+),(\d+),(\d+)/); return m ? `${m[1]}-${String(+m[2]+1).padStart(2,'0')}-${m[3].padStart(2,'0')}` : v.slice(0,10); };
 const esSi = r => /^S[ií]/.test(r.rep);
+const tendDe = r => { const m = r.nuevo.match(/^Tendencia:\s*(.+)$/i); return m ? m[1].trim() : ''; };
+const celda = fila => `https://docs.google.com/spreadsheets/d/${HOJA}/edit#gid=0&range=O${fila}`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 function embed(r) {
@@ -127,6 +157,9 @@ function filtrados(sinJuego) {
     if (plat && r.plataforma !== plat) return false;
     if (modo === 'nuevo' && !r.nuevo) return false;
     if (modo === 'si' && !esSi(r)) return false;
+    if (modo === 'tend' && !tendDe(r)) return false;
+    if (modo === 'hacemos' && !r.giantx) return false;
+    if (tendSel && tendDe(r).toLowerCase() !== tendSel) return false;
     if (!sinJuego && juegoSel && (r.juego || 'Otros') !== juegoSel) return false;
     return true;
   });
@@ -142,7 +175,36 @@ function pintarJuegos() {
   Object.entries(cuenta).sort((a, b) => b[1] - a[1]).forEach(([j, n]) => mk(j, j, n));
 }
 
+function pintarModas() {
+  const lim = desde(14), grupos = {};
+  RADAR.filter(r => tendDe(r) && r.radar >= lim).forEach(r => { const k = tendDe(r).toLowerCase(); (grupos[k] = grupos[k] || { nombre: tendDe(r), filas: [] }).filas.push(r); });
+  const lista = $('modas-lista'); lista.replaceChildren();
+  const gs = Object.entries(grupos).map(([k, g]) => {
+    const f = g.filas.slice().sort((a, b) => b.radar.localeCompare(a.radar));
+    const cuentas = [...new Set(f.map(r => r.cuenta))];
+    const estado = (f.find(r => r.estado) || {}).estado || 'Nueva';
+    const mejor = f.slice().sort((a, b) => b.veces - a.veces)[0];
+    return { k, nombre: g.nombre, f, cuentas, estado, mejor, primera: f.map(r => r.fecha).sort()[0], ultima: f[0].radar };
+  }).sort((a, b) => /baja/i.test(a.estado) - /baja/i.test(b.estado) || b.ultima.localeCompare(a.ultima));
+  $('modas').hidden = !gs.length;
+  if (tendSel && !grupos[tendSel]) tendSel = '';
+  for (const g of gs) {
+    const baja = /baja/i.test(g.estado);
+    const c = el('article', 'moda' + (baja ? ' baja' : ''));
+    c.append(el('span', 'estado', g.estado), el('h3', null, g.nombre));
+    const dl = el('dl');
+    for (const [t, v] of [['Cuentas', g.cuentas.length + ': ' + g.cuentas.join(', ')], ['Visto desde', fechaCorta(g.primera)], ['Mejor pieza', '×' + veces(g.mejor.veces) + ' en ' + g.mejor.cuenta]]) dl.append(el('dt', null, t), el('dd', null, v));
+    c.appendChild(dl);
+    const idea = g.f.find(r => esSi(r));
+    if (idea) c.appendChild(el('p', 'idea', idea.rep.replace(/^S[ií]\s*[–-]\s*/, '')));
+    const b = el('button', null, tendSel === g.k ? 'Ver todas las piezas' : 'Ver sus piezas'); b.type = 'button'; b.setAttribute('aria-pressed', String(tendSel === g.k));
+    b.addEventListener('click', () => { tendSel = tendSel === g.k ? '' : g.k; if (tendSel) $('f-periodo').value = 'todo'; draw(); if (tendSel) $('grid').scrollIntoView({ behavior: 'smooth' }); });
+    c.appendChild(b); lista.appendChild(c);
+  }
+}
+
 function draw() {
+  pintarModas();
   pintarJuegos();
   const orden = $('f-orden').value;
   const rows = filtrados(false).sort((a, b) => orden === 'repro' ? b.repro - a.repro : orden === 'fecha' ? b.fecha.localeCompare(a.fecha) || b.veces - a.veces : b.veces - a.veces);
@@ -151,9 +213,9 @@ function draw() {
   if (!rows.length) { grid.appendChild(el('p', 'vacio', 'Nada con estos filtros. Prueba con otro periodo o con todos los juegos.')); return; }
   for (const r of rows) {
     const card = el('article', 'pieza');
-    const v = el('div', 'video');
-    const bug = el('div', 'bug', '×' + veces(r.veces)); bug.appendChild(el('small', null, 'su mediana')); bug.setAttribute('aria-label', `${veces(r.veces)} veces su mediana`);
-    const top = el('div', 'marcador'); top.append(bug, el('span', null, `${fmt(r.repro)} reproducciones`));
+    const v = el('div', 'video' + (r.likes ? ' foto' : ''));
+    const bug = el('div', 'bug', '×' + veces(r.veces)); bug.appendChild(el('small', null, r.likes ? 'su mediana de likes' : 'su mediana')); bug.setAttribute('aria-label', `${veces(r.veces)} veces su mediana${r.likes ? ' de likes' : ''}`);
+    const top = el('div', 'marcador'); top.append(bug, el('span', null, `${fmt(r.repro)} ${r.likes ? 'likes' : 'reproducciones'}`));
     const src = embed(r);
     if (src) { const f = document.createElement('iframe'); f.src = src; f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = r.desc || r.cuenta; v.appendChild(f); }
     const fi = el('div', 'ficha');
@@ -165,10 +227,13 @@ function draw() {
     if (r.formato) d.appendChild(el('span', 'dato', r.formato));
     d.appendChild(el('span', 'dato', 'Publicado el ' + fechaCorta(r.fecha)));
     fi.appendChild(d);
-    if (r.nuevo) { const n = el('p', 'nuevo'); n.append(el('b', null, 'Formato nuevo: '), document.createTextNode(r.nuevo)); fi.appendChild(n); }
+    if (r.nuevo) { const t = tendDe(r); const n = el('p', 'nuevo'); n.append(el('b', null, t ? 'Tendencia: ' : 'Formato nuevo: '), document.createTextNode(t || r.nuevo)); fi.appendChild(n); }
     if (r.rep) fi.appendChild(el('p', 'veredicto' + (esSi(r) ? ' si' : ''), esSi(r) ? r.rep.replace(/^S[ií]\s*[–-]\s*/, '') : r.rep));
-    const a = el('a', 'abrir', 'Abrir en ' + r.plataforma); a.href = r.enlace; a.target = '_blank'; a.rel = 'noopener';
-    fi.appendChild(a);
+    const h = el('div', 'hacer');
+    if (r.giantx) h.appendChild(el('span', 'sello ' + r.giantx.toLowerCase().split(' ')[0], r.giantx));
+    const lh = el('a', null, r.giantx ? 'Cambiar estado' : 'Lo hacemos'); lh.href = celda(r.fila); lh.target = '_blank'; lh.rel = 'noopener'; lh.title = 'Abre su fila en la hoja para marcarla: En producción, Publicada o Descartada';
+    const a = el('a', 'abrir', 'Abrir en ' + r.plataforma); a.href = r.enlace; a.target = '_blank'; a.rel = 'noopener'; a.style.border = '0'; a.style.fontWeight = '400';
+    h.append(lh, a); fi.appendChild(h);
     card.append(top, v, fi); grid.appendChild(card);
   }
 }
@@ -177,9 +242,9 @@ function draw() {
 
 window.radarDatos = resp => {
   if (!resp || resp.status === 'error') { $('grid').innerHTML = '<p class="vacio">No se puede leer la hoja de datos. Compártela como «Cualquier persona con el enlace: lector».</p>'; return; }
-  RADAR = resp.table.rows.map(r => r.c).filter(c => c && /^https?:/.test(txt(c[9]))).map(c => ({
+  RADAR = resp.table.rows.map((r, i) => ({ c: r.c, fila: i + 2 })).filter(({ c }) => c && /^https?:/.test(txt(c[9]))).map(({ c, fila }) => ({ fila, estado: txt(c[13]), giantx: txt(c[14]),
     radar: dia(c[0]), cuenta: txt(c[1]), plataforma: txt(c[2]), juego: txt(c[3]), fecha: dia(c[4]),
-    repro: num(c[5]), veces: num(c[6]), formato: txt(c[7]), desc: txt(c[8]), enlace: txt(c[9]), nuevo: txt(c[10]), rep: txt(c[11])
+    repro: num(c[5]), veces: num(c[6]), formato: txt(c[7]), desc: txt(c[8]), enlace: txt(c[9]), nuevo: txt(c[10]), rep: txt(c[11]), likes: txt(c[12]) === 'likes'
   }));
   const dias = [...new Set(RADAR.map(r => r.radar))].sort().reverse();
   const sel = $('f-periodo'); sel.replaceChildren();
@@ -188,8 +253,8 @@ window.radarDatos = resp => {
   sel.add(new Option('Todo el histórico', 'todo'));
   sel.value = RADAR.some(r => r.radar >= desde(7)) ? '7' : (dias[0] || 'todo');
   const k = $('kpis'); k.replaceChildren();
-  for (const [v, l] of [[RADAR.filter(esSi).length, 'replicables'], [RADAR.filter(r => r.nuevo).length, 'formatos nuevos'], [dias[0] ? fechaCorta(dias[0]) : '—', 'último radar']]) { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); k.appendChild(d); }
-  $('pie').textContent = 'El multiplicador compara cada publicación con la mediana de reproducciones de su cuenta. Las cifras son las del día del radar.';
+  for (const [v, l] of [[RADAR.filter(esSi).length, 'replicables'], [new Set(RADAR.filter(r => tendDe(r) && r.radar >= desde(14)).map(r => tendDe(r).toLowerCase())).size, 'tendencias activas'], [RADAR.filter(r => r.giantx).length, 'hechas por GIANTX'], [dias[0] ? fechaCorta(dias[0]) : '—', 'último radar']]) { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); k.appendChild(d); }
+  $('pie').textContent = 'El multiplicador compara cada publicación con la mediana de su cuenta: reproducciones en los vídeos y likes en los carruseles de Instagram. Las cifras son las del día del radar.';
   draw();
 };
 const sc = document.createElement('script');
