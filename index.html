@@ -5,129 +5,196 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radar de formatos GIANTX</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0f1115; --panel:#181b22; --line:#2a2f3a; --fg:#eef0f4; --muted:#9aa3b2; --acc:#3b82f6; --new:#f59e0b; }
-  @media (prefers-color-scheme: light) { :root { --bg:#f6f7f9; --panel:#fff; --line:#e3e6ec; --fg:#14161b; --muted:#5d6675; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  header { padding:24px 28px 8px; }
-  h1 { margin:0 0 4px; font-size:24px; font-weight:600; }
-  .lead { color:var(--muted); margin:0; }
-  .filters { display:flex; flex-wrap:wrap; gap:10px; padding:16px 28px; position:sticky; top:0; background:var(--bg); z-index:5; border-bottom:1px solid var(--line); }
-  .filters label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:4px; }
-  select { background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font:inherit; min-width:160px; }
-  .count { align-self:flex-end; color:var(--muted); font-size:12px; margin-left:auto; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:18px; padding:20px 28px 40px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
-  .player { background:#000; display:flex; justify-content:center; }
-  .player iframe { border:0; width:100%; max-width:340px; height:600px; display:block; }
-  .player.ig iframe { height:640px; }
-  .info { padding:12px 14px 14px; display:flex; flex-direction:column; gap:6px; }
-  .top { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
-  .acct { font-weight:600; }
-  .meta { color:var(--muted); font-size:12px; }
-  .stats { display:flex; gap:14px; font-variant-numeric:tabular-nums; }
-  .stats b { font-size:18px; }
-  .stats span { color:var(--muted); font-size:12px; display:block; }
-  .tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(245,158,11,.15); color:var(--new); border:1px solid rgba(245,158,11,.4); width:fit-content; }
-  .chip { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
-  .tema { margin:2px 0 0; }
-  .rep { font-size:12px; color:var(--muted); }
-  .rep.si { color:#22c55e; }
-  a { color:var(--acc); }
-  .empty { padding:40px 28px; color:var(--muted); }
-  footer { padding:0 28px 28px; color:var(--muted); font-size:12px; }
+:root{
+  --asfalto:#E4E6EA; --papel:#FFFFFF; --tinta:#14161B; --gris:#5A606C; --linea:#CDD1D8;
+  --directo:#D7263D; --aprobado:#0E7C5A;
+  --marcador:"Big Shoulders Display", "Arial Narrow", sans-serif;
+  --texto:Figtree, system-ui, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--asfalto);color:var(--tinta);font:16px/1.5 var(--texto);overflow-x:clip}
+a{color:inherit}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Radar de formatos GIANTX</h1>
-  <p class="lead">Publicaciones destacadas de cuentas de videojuegos y esports (más de 3 veces la mediana de su cuenta). Se actualiza de lunes a viernes. Pulsa play para verlas aquí mismo.</p>
+
+<style>
+.cab{max-width:1320px;margin:0 auto;padding:36px clamp(16px,4vw,40px) 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+.cab h1{margin:0;font:900 clamp(44px,7vw,84px)/.88 var(--marcador);letter-spacing:-.01em}
+.cab p{margin:12px 0 0;color:var(--gris);max-width:58ch}
+.resumen{display:flex;gap:28px;text-align:right}
+.resumen b{display:block;font:700 40px/1 var(--marcador)}
+.resumen span{font-size:13px;color:var(--gris)}
+@media (max-width:720px){.cab{grid-template-columns:1fr}.resumen{text-align:left}}
+</style>
+<header class="cab">
+  <div>
+    <h1>Radar de formatos</h1>
+    <p>Lo que está rindiendo más de 3 veces lo normal: todo lo de Valorant, Delta Force y EVA, y memes y piezas de esports de otros juegos. Se actualiza de lunes a viernes.</p>
+  </div>
+  <div class="resumen" id="kpis"></div>
 </header>
 
-<div class="filters">
-  <label>Radar <select id="f-semana"></select></label>
-  <label>Juego <select id="f-juego"><option value="">Todos</option></select></label>
-  <label>Plataforma <select id="f-plat"><option value="">Todas</option><option>TikTok</option><option>Instagram</option></select></label>
-  <span class="count" id="count"></span>
+<style>
+.barra{position:sticky;top:0;z-index:5;background:var(--asfalto);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.barra-in{max-width:1320px;margin:0 auto;padding:12px clamp(16px,4vw,40px);display:flex;flex-direction:column;gap:10px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{appearance:none;background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2314161B'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--linea);border-radius:6px;padding:10px 32px 10px 12px;min-height:44px;font-size:16px;cursor:pointer}
+.chip{background:transparent;border:1px solid var(--linea);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.chip small{color:var(--gris);margin-left:6px;font-weight:400}
+.chip[aria-pressed=true] small{color:#B9BEC8}
+.cuenta-n{margin-left:auto;color:var(--gris);font-size:14px}
+</style>
+<div class="barra">
+  <div class="barra-in">
+    <div class="fila">
+      <select id="f-periodo" aria-label="Periodo"></select>
+      <select id="f-plat" aria-label="Plataforma"><option value="">TikTok e Instagram</option><option>TikTok</option><option>Instagram</option></select>
+      <select id="f-modo" aria-label="Qué mostrar"><option value="">Todos los destacados</option><option value="si">Solo replicables</option><option value="nuevo">Solo formatos nuevos</option></select>
+      <select id="f-orden" aria-label="Orden"><option value="veces">Más veces su mediana</option><option value="repro">Más reproducciones</option><option value="fecha">Más recientes</option></select>
+      <span class="cuenta-n" id="count"></span>
+    </div>
+    <div class="fila" id="juegos" aria-label="Juego"></div>
+  </div>
 </div>
 
-<main class="grid" id="grid"><p class="empty">Cargando…</p></main>
-<footer id="pie"></footer>
+<style>
+.mesa{max-width:1320px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 22px;align-items:start}
+.pieza{background:var(--papel);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--linea)}
+.video{background:#000;height:560px;display:flex;justify-content:center}
+.video iframe{border:0;width:100%;max-width:330px;height:100%}
+.marcador{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
+.bug{background:var(--directo);color:#fff;padding:5px 10px 3px;border-radius:4px;font:900 32px/1 var(--marcador);letter-spacing:.01em}
+.bug small{font:700 15px/1 var(--marcador);margin-left:5px;opacity:.9}
+.marcador span{color:var(--gris);font-size:13px;text-align:right}
+.ficha{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.quien{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.quien b{font-weight:600}
+.quien span{color:var(--gris);font-size:13px;white-space:nowrap}
+.tema{margin:0;font-size:15px}
+.datos{display:flex;flex-wrap:wrap;gap:6px}
+.dato{font-size:12.5px;color:var(--gris);border:1px solid var(--linea);border-radius:4px;padding:1px 7px}
+.dato.juego{color:var(--tinta);font-weight:500}
+.nuevo{margin:0;font-size:13.5px}
+.nuevo b{font-weight:600}
+.veredicto{margin:2px 0 0;padding:8px 10px;border-left:3px solid var(--linea);background:#F3F4F6;font-size:14px;border-radius:0 4px 4px 0}
+.veredicto.si{border-left-color:var(--aprobado);background:#EAF5F0}
+.veredicto.si::before{content:"Replicable. ";font-weight:600;color:var(--aprobado)}
+.abrir{font-size:13px;color:var(--gris);text-underline-offset:3px}
+.vacio{grid-column:1/-1;color:var(--gris);padding:48px 0;text-align:center}
+.pie{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 36px;color:var(--gris);font-size:13px}
+</style>
+<main class="mesa" id="grid"><p class="vacio">Cargando el radar…</p></main>
+<footer class="pie" id="pie"></footer>
 
 <script>
 {
-// Los datos salen de la hoja de Google "Radar GIANTX – web" (la actualiza la tarea semanal).
+// Datos: hoja de Google "Radar GIANTX – web" (la rellena la tarea diaria del radar).
 const HOJA = '1k52UpEYQWdg33yXLNFbK5GK0-dwmfX0sxbYwRdVQkBg';
-let RADAR = [];
-const fmt = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + ' M' : n >= 1e3 ? (n/1e3).toFixed(n >= 1e5 ? 0 : 1).replace('.', ',').replace(',0', '') + ' mil' : String(n);
-const fecha = s => s.split('-').reverse().join('/');
-
-function embedUrl(r) {
-  if (r.plataforma === 'TikTok') {
-    const m = r.enlace.match(/video\/(\d+)/); return m ? `https://www.tiktok.com/player/v1/${m[1]}?music_info=1&description=1&rel=0` : null;
-  }
-  const m = r.enlace.match(/\/(reel|p)\/([^/?]+)/); return m ? `https://www.instagram.com/${m[1]}/${m[2]}/embed/` : null;
-}
-const selSem = document.getElementById('f-semana');
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+let RADAR = [], juegoSel = '';
+const $ = id => document.getElementById(id);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const desde = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+const fechaCorta = s => { if (!s) return ''; const [, m, d] = s.split('-'); return `${+d} ${MESES[+m - 1]}`; };
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',').replace(',0', '') + ' M' : n >= 1e3 ? Math.round(n/1e3) + ' mil' : String(n);
+const veces = v => String(Math.round(v * 10) / 10).replace('.', ',');
 const txt = c => c == null || c.v == null ? '' : String(c.v);
-const num = c => { if (!c || c.v == null) return 0; if (typeof c.v === 'number') return c.v; return parseFloat(String(c.v).replace(/\./g, '').replace(',', '.')) || 0; };
-const dia = c => { const v = txt(c); const m = v.match(/^Date\((\d+),(\d+),(\d+)/); return m ? `${m[1]}-${String(+m[2] + 1).padStart(2, '0')}-${m[3].padStart(2, '0')}` : v; };
+const num = c => { if (!c || c.v == null) return 0; if (typeof c.v === 'number') return c.v; const s = String(c.v).trim(); return parseFloat(s.includes(',') && !s.includes('.') ? s.replace(',', '.') : s.replace(/,/g, '')) || 0; };
+const dia = c => { const v = txt(c); const m = v.match(/^Date\((\d+),(\d+),(\d+)/); return m ? `${m[1]}-${String(+m[2]+1).padStart(2,'0')}-${m[3].padStart(2,'0')}` : v.slice(0,10); };
+const esSi = r => /^S[ií]/.test(r.rep);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function embed(r) {
+  if (r.plataforma === 'TikTok') { const m = r.enlace.match(/video\/(\d+)/); return m && `https://www.tiktok.com/player/v1/${m[1]}?music_info=1&description=1&rel=0`; }
+  const m = r.enlace.match(/\/(reel|reels|p)\/([^/?#]+)/); return m && `https://www.instagram.com/${m[1] === 'p' ? 'p' : 'reel'}/${m[2]}/embed/`;
+}
+
+function filtrados(sinJuego) {
+  const per = $('f-periodo').value, plat = $('f-plat').value, modo = $('f-modo').value;
+  return RADAR.filter(r => {
+    if (per === '7' || per === '30') { if (r.radar < desde(+per)) return false; }
+    else if (per && per !== 'todo' && r.radar !== per) return false;
+    if (plat && r.plataforma !== plat) return false;
+    if (modo === 'nuevo' && !r.nuevo) return false;
+    if (modo === 'si' && !esSi(r)) return false;
+    if (!sinJuego && juegoSel && (r.juego || 'Otros') !== juegoSel) return false;
+    return true;
+  });
+}
+
+function pintarJuegos() {
+  const base = filtrados(true), cuenta = {};
+  base.forEach(r => cuenta[r.juego || 'Otros'] = (cuenta[r.juego || 'Otros'] || 0) + 1);
+  if (juegoSel && !cuenta[juegoSel]) juegoSel = '';
+  const box = $('juegos'); box.replaceChildren();
+  const mk = (val, label, n) => { const b = el('button', 'chip', label); b.type = 'button'; b.setAttribute('aria-pressed', String(juegoSel === val)); b.appendChild(el('small', null, n)); b.addEventListener('click', () => { juegoSel = val; draw(); }); box.appendChild(b); };
+  mk('', 'Todos los juegos', base.length);
+  Object.entries(cuenta).sort((a, b) => b[1] - a[1]).forEach(([j, n]) => mk(j, j, n));
+}
 
 function draw() {
-  const sem = selSem.value, juego = document.getElementById('f-juego').value, plat = document.getElementById('f-plat').value;
-  const rows = RADAR.filter(r => (!sem || r.semana === sem) && (!juego || r.juego === juego) && (!plat || r.plataforma === plat)
-    )
-    .sort((a, b) => b.semana.localeCompare(a.semana) || b.veces - a.veces);
-  const grid = document.getElementById('grid');
-  grid.replaceChildren();
-  document.getElementById('count').textContent = rows.length + (rows.length === 1 ? ' publicación' : ' publicaciones');
-  if (!rows.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'No hay publicaciones con estos filtros.'; grid.appendChild(p); return; }
+  pintarJuegos();
+  const orden = $('f-orden').value;
+  const rows = filtrados(false).sort((a, b) => orden === 'repro' ? b.repro - a.repro : orden === 'fecha' ? b.fecha.localeCompare(a.fecha) || b.veces - a.veces : b.veces - a.veces);
+  $('count').textContent = rows.length + (rows.length === 1 ? ' publicación' : ' publicaciones');
+  const grid = $('grid'); grid.replaceChildren();
+  if (!rows.length) { grid.appendChild(el('p', 'vacio', 'Nada con estos filtros. Prueba con otro periodo o con todos los juegos.')); return; }
   for (const r of rows) {
-    const card = document.createElement('article'); card.className = 'card';
-    const pl = document.createElement('div'); pl.className = 'player' + (r.plataforma === 'Instagram' ? ' ig' : '');
-    const src = embedUrl(r);
-    if (src) { const f = document.createElement('iframe'); f.src = src; f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = r.tema; pl.appendChild(f); }
-    card.appendChild(pl);
-    const info = document.createElement('div'); info.className = 'info';
-    const top = document.createElement('div'); top.className = 'top';
-    const a = document.createElement('span'); a.className = 'acct'; a.textContent = r.cuenta;
-    const m = document.createElement('span'); m.className = 'meta'; m.textContent = `${r.plataforma} · ${fecha(r.fecha)}`;
-    top.append(a, m); info.appendChild(top);
-    const st = document.createElement('div'); st.className = 'stats';
-    for (const [v, l] of [[fmt(r.repro), 'reproducciones'], [String(r.veces).replace('.', ',') + '×', 'su mediana']]) { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = v; const s = document.createElement('span'); s.textContent = l; d.append(b, s); st.appendChild(d); }
-    info.appendChild(st);
-    const chips = document.createElement('div'); chips.style.display = 'flex'; chips.style.gap = '6px'; chips.style.flexWrap = 'wrap';
-    const c1 = document.createElement('span'); c1.className = 'chip'; c1.textContent = r.juego || '—';
-    const c2 = document.createElement('span'); c2.className = 'chip'; c2.textContent = r.formato;
-    chips.append(c1, c2);
-    info.appendChild(chips);
-    const tema = document.createElement('p'); tema.className = 'tema'; tema.textContent = r.tema; info.appendChild(tema);
-    const link = document.createElement('a'); link.href = r.enlace; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Abrir en ' + r.plataforma; link.className = 'meta'; info.appendChild(link);
-    card.appendChild(info);
-    grid.appendChild(card);
+    const card = el('article', 'pieza');
+    const v = el('div', 'video');
+    const bug = el('div', 'bug', '×' + veces(r.veces)); bug.appendChild(el('small', null, 'su mediana')); bug.setAttribute('aria-label', `${veces(r.veces)} veces su mediana`);
+    const top = el('div', 'marcador'); top.append(bug, el('span', null, `${fmt(r.repro)} reproducciones`));
+    const src = embed(r);
+    if (src) { const f = document.createElement('iframe'); f.src = src; f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = r.desc || r.cuenta; v.appendChild(f); }
+    const fi = el('div', 'ficha');
+    const q = el('div', 'quien'); q.append(el('b', null, r.cuenta), el('span', null, r.plataforma));
+    fi.appendChild(q);
+    fi.appendChild(el('p', 'tema', r.desc));
+    const d = el('div', 'datos');
+    if (r.juego) d.appendChild(el('span', 'dato juego', r.juego));
+    if (r.formato) d.appendChild(el('span', 'dato', r.formato));
+    d.appendChild(el('span', 'dato', 'Publicado el ' + fechaCorta(r.fecha)));
+    fi.appendChild(d);
+    if (r.nuevo) { const n = el('p', 'nuevo'); n.append(el('b', null, 'Formato nuevo: '), document.createTextNode(r.nuevo)); fi.appendChild(n); }
+    if (r.rep) fi.appendChild(el('p', 'veredicto' + (esSi(r) ? ' si' : ''), esSi(r) ? r.rep.replace(/^S[ií]\s*[–-]\s*/, '') : r.rep));
+    const a = el('a', 'abrir', 'Abrir en ' + r.plataforma); a.href = r.enlace; a.target = '_blank'; a.rel = 'noopener';
+    fi.appendChild(a);
+    card.append(top, v, fi); grid.appendChild(card);
   }
 }
-['f-semana', 'f-juego', 'f-plat'].forEach(id => document.getElementById(id).addEventListener('change', draw));
+
+['f-periodo', 'f-plat', 'f-modo', 'f-orden'].forEach(id => $(id).addEventListener('change', draw));
 
 window.radarDatos = resp => {
-  if (resp.status === 'error') { document.getElementById('grid').innerHTML = '<p class="empty">No se pudo leer la hoja de datos. Comprueba que está compartida como «Cualquier persona con el enlace: lector».</p>'; return; }
-  RADAR = resp.table.rows.map(r => r.c).filter(c => c && txt(c[9])).map(c => ({
-    semana: dia(c[0]), cuenta: txt(c[1]), plataforma: txt(c[2]), juego: txt(c[3]), fecha: dia(c[4]),
-    repro: num(c[5]), veces: num(c[6]), formato: txt(c[7]), tema: txt(c[8]), enlace: txt(c[9])
+  if (!resp || resp.status === 'error') { $('grid').innerHTML = '<p class="vacio">No se puede leer la hoja de datos. Compártela como «Cualquier persona con el enlace: lector».</p>'; return; }
+  RADAR = resp.table.rows.map(r => r.c).filter(c => c && /^https?:/.test(txt(c[9]))).map(c => ({
+    radar: dia(c[0]), cuenta: txt(c[1]), plataforma: txt(c[2]), juego: txt(c[3]), fecha: dia(c[4]),
+    repro: num(c[5]), veces: num(c[6]), formato: txt(c[7]), desc: txt(c[8]), enlace: txt(c[9]), nuevo: txt(c[10]), rep: txt(c[11])
   }));
-  const semanas = [...new Set(RADAR.map(r => r.semana))].sort().reverse();
-  selSem.replaceChildren(new Option('Todos los días', ''));
-  semanas.forEach((s, i) => selSem.add(new Option(fecha(s), s, false, i === 0)));
-  const selJ = document.getElementById('f-juego');
-  [...new Set(RADAR.map(r => r.juego).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')).forEach(j => selJ.add(new Option(j, j)));
-  selSem.value = semanas[0] || '';
-  document.getElementById('pie').textContent = semanas[0] ? 'Último radar: ' + fecha(semanas[0]) + '.' : '';
+  const dias = [...new Set(RADAR.map(r => r.radar))].sort().reverse();
+  const sel = $('f-periodo'); sel.replaceChildren();
+  sel.add(new Option('Últimos 7 días', '7')); sel.add(new Option('Últimos 30 días', '30'));
+  dias.forEach(s => sel.add(new Option('Radar del ' + fechaCorta(s), s)));
+  sel.add(new Option('Todo el histórico', 'todo'));
+  sel.value = RADAR.some(r => r.radar >= desde(7)) ? '7' : (dias[0] || 'todo');
+  const k = $('kpis'); k.replaceChildren();
+  for (const [v, l] of [[RADAR.filter(esSi).length, 'replicables'], [RADAR.filter(r => r.nuevo).length, 'formatos nuevos'], [dias[0] ? fechaCorta(dias[0]) : '—', 'último radar']]) { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); k.appendChild(d); }
+  $('pie').textContent = 'El multiplicador compara cada publicación con la mediana de reproducciones de su cuenta. Las cifras son las del día del radar.';
   draw();
 };
 const sc = document.createElement('script');
 sc.src = `https://docs.google.com/spreadsheets/d/${HOJA}/gviz/tq?tqx=out:json;responseHandler:radarDatos&headers=1&t=${Date.now()}`;
-sc.onerror = () => { document.getElementById('grid').innerHTML = '<p class="empty">No se pudo cargar la hoja de datos.</p>'; };
+sc.onerror = () => { $('grid').innerHTML = '<p class="vacio">No se pudo cargar la hoja de datos. Revisa la conexión y recarga la página.</p>'; };
 document.head.appendChild(sc);
 }
 </script>
