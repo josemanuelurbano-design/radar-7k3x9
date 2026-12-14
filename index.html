@@ -11,97 +11,55 @@
 <style>
 :root{
   --asfalto:#E4E6EA; --papel:#FFFFFF; --tinta:#14161B; --gris:#5A606C; --linea:#CDD1D8;
-  --directo:#D7263D; --aprobado:#0E7C5A;
+  --directo:#D7263D; --aprobado:#0E7C5A; --ambar:#FFF1C2;
   --marcador:"Big Shoulders Display", "Arial Narrow", sans-serif;
   --texto:Figtree, system-ui, "Segoe UI", sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
+html{scroll-padding-top:90px}
 body{margin:0;background:var(--asfalto);color:var(--tinta);font:16px/1.5 var(--texto);overflow-x:clip}
 a{color:inherit}
 button,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
-.cab{max-width:1320px;margin:0 auto;padding:36px clamp(16px,4vw,40px) 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
-.cab h1{margin:0;font:900 clamp(44px,7vw,84px)/.88 var(--marcador);letter-spacing:-.01em}
-.cab p{margin:12px 0 0;color:var(--gris);max-width:58ch}
-.resumen{display:flex;gap:28px;text-align:right}
-.resumen b{display:block;font:700 40px/1 var(--marcador)}
-.resumen span{font-size:13px;color:var(--gris)}
-@media (max-width:720px){.cab{grid-template-columns:1fr}.resumen{text-align:left}}
-</style>
-<header class="cab">
-  <div>
-    <h1>Radar de formatos</h1>
-    <p>Lo que está rindiendo más del doble de lo normal: todo lo de Valorant, Delta Force y EVA, y memes y piezas de esports de otros juegos. Se actualiza de lunes a viernes.</p>
-  </div>
-  <div class="resumen" id="kpis"></div>
-</header>
+/* Cabecera */
+.cab{max-width:1320px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 14px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+.cab h1{margin:0;font:900 clamp(34px,4.5vw,52px)/.9 var(--marcador)}
+.cab p{margin:6px 0 0;color:var(--gris);font-size:14px;max-width:62ch}
+.resumen{display:flex;flex-wrap:wrap;gap:12px 24px}
+.resumen div{text-align:right}
+.resumen b{display:block;font:700 30px/1 var(--marcador)}
+.resumen span{font-size:12.5px;color:var(--gris)}
+@media (max-width:720px){.resumen div{text-align:left}.resumen b{font-size:22px}.cab p{display:none}}
 
-<style>
+/* Barra de filtros */
 .barra{position:sticky;top:0;z-index:5;background:var(--asfalto);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
-.barra-in{max-width:1320px;margin:0 auto;padding:12px clamp(16px,4vw,40px);display:flex;flex-direction:column;gap:10px}
+.barra-in{max-width:1320px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;flex-direction:column;gap:8px}
 .fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-select{appearance:none;background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2314161B'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--linea);border-radius:6px;padding:10px 32px 10px 12px;min-height:44px;font-size:16px;cursor:pointer}
-.chip{background:transparent;border:1px solid var(--linea);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;font-size:14px;font-weight:500}
+.filtros{display:contents}
+select{appearance:none;background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2314161B'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--linea);border-radius:6px;padding:8px 32px 8px 12px;min-height:42px;font-size:15px;cursor:pointer}
+.chip{background:transparent;border:1px solid var(--linea);border-radius:999px;padding:5px 13px;min-height:36px;cursor:pointer;font-size:14px;font-weight:500}
 .chip[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
 .chip small{color:var(--gris);margin-left:6px;font-weight:400}
 .chip[aria-pressed=true] small{color:#B9BEC8}
 .cuenta-n{margin-left:auto;color:var(--gris);font-size:14px}
-</style>
-<div class="barra">
-  <div class="barra-in">
-    <div class="fila">
-      <select id="f-periodo" aria-label="Periodo"></select>
-      <select id="f-plat" aria-label="Plataforma"><option value="">TikTok e Instagram</option><option>TikTok</option><option>Instagram</option></select>
-      <select id="f-modo" aria-label="Qué mostrar"><option value="">Todos los destacados</option><option value="si">Solo replicables</option><option value="nuevo">Solo formatos nuevos</option><option value="tend">Solo tendencias</option><option value="hacemos">Solo lo que hacemos</option></select>
-      <select id="f-orden" aria-label="Orden"><option value="veces">Más veces su mediana</option><option value="repro">Más reproducciones</option><option value="fecha">Más recientes</option></select>
-      <span class="cuenta-n" id="count"></span>
-    </div>
-    <div class="fila" id="juegos" aria-label="Juego"></div>
-  </div>
-</div>
+.btn-filtros{display:none;background:var(--papel);border:1px solid var(--linea);border-radius:6px;padding:8px 14px;min-height:42px;font-weight:600;cursor:pointer}
+@media (max-width:720px){
+  .btn-filtros{display:inline-block}
+  .barra:not(.abierta) .filtros,.barra:not(.abierta) #juegos{display:none}
+  .barra.abierta .filtros select{flex:1 1 45%}
+  .cuenta-n{flex-basis:100%;margin-left:0}
+}
 
-<style>
-.mesa{max-width:1320px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 22px;align-items:start}
-.pieza{background:var(--papel);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--linea)}
-.video{background:#000;height:560px;display:flex;justify-content:center}
-.video.foto{height:620px;background:#fff}
-.video iframe{border:0;width:100%;max-width:330px;height:100%}
-.marcador{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
-.bug{background:var(--directo);color:#fff;padding:5px 10px 3px;border-radius:4px;font:900 32px/1 var(--marcador);letter-spacing:.01em}
-.bug small{font:700 15px/1 var(--marcador);margin-left:5px;opacity:.9}
-.marcador span{color:var(--gris);font-size:13px;text-align:right}
-.ficha{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
-.quien{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.quien b{font-weight:600}
-.quien span{color:var(--gris);font-size:13px;white-space:nowrap}
-.tema{margin:0;font-size:15px}
-.datos{display:flex;flex-wrap:wrap;gap:6px}
-.dato{font-size:12.5px;color:var(--gris);border:1px solid var(--linea);border-radius:4px;padding:1px 7px}
-.dato.juego{color:var(--tinta);font-weight:500}
-.nuevo{margin:0;font-size:13.5px}
-.nuevo b{font-weight:600}
-.veredicto{margin:2px 0 0;padding:8px 10px;border-left:3px solid var(--linea);background:#F3F4F6;font-size:14px;border-radius:0 4px 4px 0}
-.veredicto.si{border-left-color:var(--aprobado);background:#EAF5F0}
-.veredicto.si::before{content:"Replicable. ";font-weight:600;color:var(--aprobado)}
-.abrir{font-size:13px;color:var(--gris);text-underline-offset:3px}
-.vacio{grid-column:1/-1;color:var(--gris);padding:48px 0;text-align:center}
-.pie{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 36px;color:var(--gris);font-size:13px}
-</style>
-<style>
-.modas{max-width:1320px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 0}
-.modas h2{margin:0 0 4px;font:900 34px/1 var(--marcador)}
-.modas>p{margin:0 0 14px;color:var(--gris);font-size:14px}
+/* Tendencias */
+.modas{max-width:1320px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 0}
+.modas h2{margin:0 0 2px;font:900 30px/1 var(--marcador)}
+.modas>p{margin:0 0 12px;color:var(--gris);font-size:14px}
 .modas-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
 .moda{background:var(--tinta);color:var(--papel);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border-top:5px solid var(--directo)}
 .moda.baja{border-top-color:#8A909C}
-.moda h3{margin:0;font:700 26px/1.05 var(--marcador)}
+.moda h3{margin:0;font:700 25px/1.05 var(--marcador)}
 .moda .estado{font-size:13px;font-weight:600;color:#FF8A98}
 .moda.baja .estado{color:#B9BEC8}
 .moda dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13.5px}
@@ -110,30 +68,110 @@ select{appearance:none;background:var(--papel) url("data:image/svg+xml,%3Csvg xm
 .moda .idea{margin:0;font-size:14px;padding:8px 10px;background:#24272F;border-radius:4px}
 .moda button{align-self:flex-start;background:var(--papel);color:var(--tinta);border:0;border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}
 .moda button[aria-pressed=true]{background:var(--directo);color:#fff}
-.hacer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
-.hacer a{font-size:13px;font-weight:600;border:1px solid var(--tinta);border-radius:6px;padding:6px 10px;text-decoration:none}
-.sello{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:4px;background:#FFF1C2;color:#5C4500}
+
+/* Tarjetas compactas */
+.grupo{max-width:1320px;margin:0 auto;padding:22px clamp(16px,4vw,40px) 0}
+.grupo h2{margin:0 0 10px;font:700 22px/1 var(--marcador);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.grupo h2 small{font:500 13px var(--texto);color:var(--gris)}
+.mesa{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.pieza{background:var(--papel);border-radius:10px;overflow:hidden;display:grid;grid-template-columns:104px 1fr;box-shadow:0 1px 0 var(--linea)}
+.mini{position:relative;border:0;margin:0;cursor:pointer;background:var(--tinta) center/cover no-repeat;min-height:186px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:10px 6px}
+.mini.ig{background-color:#3A2340}
+.mini .bug{background:var(--directo);color:#fff;padding:4px 7px 2px;border-radius:4px;font:900 26px/1 var(--marcador)}
+.mini .play{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.mini .play::before{content:"";border-left:14px solid var(--tinta);border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+.mini .red{font-size:11px;font-weight:600;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:3px}
+.mini:hover .play{background:#fff}
+.ficha{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.quien{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.quien b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quien>span{color:var(--gris);font-size:12.5px;white-space:nowrap}
+.nuevo-tag{background:var(--directo);color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:6px;vertical-align:2px}
+.tema{margin:0;font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.datos{display:flex;flex-wrap:wrap;gap:5px}
+.dato{font-size:12px;color:var(--gris);border:1px solid var(--linea);border-radius:4px;padding:0 6px}
+.dato.juego,.dato.cifra{color:var(--tinta);font-weight:500}
+.linea-nuevo{margin:0;font-size:13px}
+.linea-nuevo b{font-weight:600}
+.linea-nuevo.tend b{color:var(--directo)}
+.veredicto{margin:0;padding:6px 9px;border-left:3px solid var(--linea);background:#F3F4F6;font-size:13.5px;line-height:1.4;border-radius:0 4px 4px 0}
+.veredicto.si{border-left-color:var(--aprobado);background:#EAF5F0}
+.veredicto.si::before{content:"Replicable. ";font-weight:600;color:var(--aprobado)}
+.acciones{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
+.acciones a{font-size:13px}
+.acciones .hacer{font-weight:600;border:1px solid var(--tinta);border-radius:6px;padding:4px 9px;text-decoration:none}
+.acciones .abrir{color:var(--gris);text-underline-offset:3px}
+.sello{font-size:12px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--ambar);color:#5C4500}
 .sello.publicada{background:#EAF5F0;color:var(--aprobado)}
 .sello.descartada{background:#F3F4F6;color:var(--gris)}
+.vacio{color:var(--gris);padding:48px 0;text-align:center}
+.pie{max-width:1320px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 36px;color:var(--gris);font-size:13px}
+
+/* Reproductor */
+dialog.visor{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;overflow:visible}
+dialog.visor::backdrop{background:rgba(10,11,14,.8)}
+.visor-in{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.visor iframe{border:0;width:min(340px,92vw);height:min(600px,80vh);background:#000;border-radius:8px}
+.visor.foto iframe{background:#fff;height:min(640px,82vh)}
+.visor .cerrar{background:var(--papel);border:0;border-radius:6px;padding:8px 14px;min-height:40px;font-weight:600;cursor:pointer}
+.visor .pie-visor{align-self:stretch;display:flex;justify-content:space-between;gap:10px;color:#fff;font-size:13px}
 </style>
+</head>
+<body>
+
+<header class="cab">
+  <div>
+    <h1>Radar de formatos</h1>
+    <p>Lo que rinde más del doble de lo normal: todo lo de Valorant, Delta Force y EVA, y memes y piezas de esports de otros juegos. Se actualiza de lunes a viernes.</p>
+  </div>
+  <div class="resumen" id="kpis"></div>
+</header>
+
+<div class="barra" id="barra">
+  <div class="barra-in">
+    <div class="fila">
+      <button type="button" class="btn-filtros" id="btn-filtros" aria-expanded="false" aria-controls="filtros">Filtros</button>
+      <select id="f-orden" aria-label="Orden"><option value="radar">Lo último del radar</option><option value="veces">Más veces su mediana</option><option value="repro">Más reproducciones</option><option value="fecha">Publicado más reciente</option></select>
+      <span class="filtros" id="filtros">
+        <select id="f-periodo" aria-label="Periodo"></select>
+        <select id="f-plat" aria-label="Plataforma"><option value="">TikTok e Instagram</option><option>TikTok</option><option>Instagram</option></select>
+        <select id="f-modo" aria-label="Qué mostrar"><option value="">Todos los destacados</option><option value="si">Solo replicables</option><option value="nuevo">Solo formatos nuevos</option><option value="tend">Solo tendencias</option><option value="hacemos">Solo lo que hacemos</option></select>
+      </span>
+      <span class="cuenta-n" id="count"></span>
+    </div>
+    <div class="fila" id="juegos" aria-label="Juego"></div>
+  </div>
+</div>
+
 <section class="modas" id="modas" hidden aria-labelledby="modas-t">
   <h2 id="modas-t">Tendencias activas</h2>
   <p>Formatos que están saliendo en varias cuentas a la vez en los últimos 14 días. Mejor publicar la versión GIANTX en 24–48 horas.</p>
   <div class="modas-lista" id="modas-lista"></div>
 </section>
-<main class="mesa" id="grid"><p class="vacio">Cargando el radar…</p></main>
+
+<main id="grid"><p class="vacio">Cargando el radar…</p></main>
 <footer class="pie" id="pie"></footer>
+
+<dialog class="visor" id="visor" aria-label="Publicación">
+  <div class="visor-in">
+    <button type="button" class="cerrar" id="cerrar">Cerrar</button>
+    <iframe id="visor-frame" title="Publicación" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    <div class="pie-visor"><span id="visor-txt"></span><a id="visor-abrir" target="_blank" rel="noopener">Abrir en la red</a></div>
+  </div>
+</dialog>
 
 <script>
 {
 // Datos: hoja de Google "Radar GIANTX – web" (la rellena la tarea diaria del radar).
 const HOJA = '1k52UpEYQWdg33yXLNFbK5GK0-dwmfX0sxbYwRdVQkBg';
 const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-let RADAR = [], juegoSel = '', tendSel = '';
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+let RADAR = [], juegoSel = '', tendSel = '', vistoAntes = '';
 const $ = id => document.getElementById(id);
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const desde = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
 const fechaCorta = s => { if (!s) return ''; const [, m, d] = s.split('-'); return `${+d} ${MESES[+m - 1]}`; };
+const fechaLarga = s => { const [y, m, d] = s.split('-').map(Number); return `${DIAS[new Date(y, m - 1, d).getDay()]} ${d} ${MESES[m - 1]}`; };
 const fmt = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',').replace(',0', '') + ' M' : n >= 1e3 ? Math.round(n/1e3) + ' mil' : String(n);
 const veces = v => String(Math.round(v * 10) / 10).replace('.', ',');
 const txt = c => c == null || c.v == null ? '' : String(c.v);
@@ -143,11 +181,28 @@ const esSi = r => /^S[ií]/.test(r.rep);
 const tendDe = r => { const m = r.nuevo.match(/^Tendencia:\s*(.+)$/i); return m ? m[1].trim() : ''; };
 const celda = fila => `https://docs.google.com/spreadsheets/d/${HOJA}/edit#gid=0&range=O${fila}`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const leer = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 function embed(r) {
-  if (r.plataforma === 'TikTok') { const m = r.enlace.match(/video\/(\d+)/); return m && `https://www.tiktok.com/player/v1/${m[1]}?music_info=1&description=1&rel=0`; }
+  if (r.plataforma === 'TikTok') { const m = r.enlace.match(/video\/(\d+)/); return m && `https://www.tiktok.com/player/v1/${m[1]}?autoplay=1&music_info=1&description=1&rel=0`; }
   const m = r.enlace.match(/\/(reel|reels|p)\/([^/?#]+)/); return m && `https://www.instagram.com/${m[1] === 'p' ? 'p' : 'reel'}/${m[2]}/embed/`;
 }
+
+// Reproductor: solo se carga el vídeo que abres
+const visor = $('visor');
+function abrirVisor(r) {
+  const src = embed(r); if (!src) { window.open(r.enlace, '_blank', 'noopener'); return; }
+  visor.classList.toggle('foto', r.likes);
+  $('visor-frame').src = src;
+  $('visor-txt').textContent = `${r.cuenta} · ×${veces(r.veces)}`;
+  $('visor-abrir').href = r.enlace; $('visor-abrir').textContent = 'Abrir en ' + r.plataforma;
+  if (visor.showModal) visor.showModal(); else visor.setAttribute('open', '');
+}
+function cerrarVisor() { $('visor-frame').src = 'about:blank'; if (visor.close) visor.close(); else visor.removeAttribute('open'); }
+$('cerrar').addEventListener('click', cerrarVisor);
+visor.addEventListener('click', e => { if (e.target === visor) cerrarVisor(); });
+visor.addEventListener('close', () => { $('visor-frame').src = 'about:blank'; });
 
 function filtrados(sinJuego) {
   const per = $('f-periodo').value, plat = $('f-plat').value, modo = $('f-modo').value;
@@ -189,8 +244,7 @@ function pintarModas() {
   $('modas').hidden = !gs.length;
   if (tendSel && !grupos[tendSel]) tendSel = '';
   for (const g of gs) {
-    const baja = /baja/i.test(g.estado);
-    const c = el('article', 'moda' + (baja ? ' baja' : ''));
+    const c = el('article', 'moda' + (/baja/i.test(g.estado) ? ' baja' : ''));
     c.append(el('span', 'estado', g.estado), el('h3', null, g.nombre));
     const dl = el('dl');
     for (const [t, v] of [['Cuentas', g.cuentas.length + ': ' + g.cuentas.join(', ')], ['Visto desde', fechaCorta(g.primera)], ['Mejor pieza', '×' + veces(g.mejor.veces) + ' en ' + g.mejor.cuenta]]) dl.append(el('dt', null, t), el('dd', null, v));
@@ -203,42 +257,61 @@ function pintarModas() {
   }
 }
 
+function tarjeta(r, agrupado) {
+  const card = el('article', 'pieza');
+  const mini = el('button', 'mini' + (r.plataforma === 'Instagram' ? ' ig' : '')); mini.type = 'button';
+  mini.setAttribute('aria-label', `Ver la publicación de ${r.cuenta}: ${r.desc}`);
+  mini.append(el('span', 'bug', '×' + veces(r.veces)), el('span', 'play'), el('span', 'red', r.plataforma));
+  mini.addEventListener('click', () => abrirVisor(r));
+
+  const fi = el('div', 'ficha');
+  const q = el('div', 'quien'); const nb = el('b');
+  if (vistoAntes && r.radar > vistoAntes) nb.appendChild(el('span', 'nuevo-tag', 'Nuevo'));
+  nb.appendChild(document.createTextNode(r.cuenta));
+  q.append(nb, el('span', null, agrupado ? r.plataforma : 'Radar del ' + fechaCorta(r.radar)));
+  fi.appendChild(q);
+  fi.appendChild(el('p', 'tema', r.desc));
+  const d = el('div', 'datos');
+  d.appendChild(el('span', 'dato cifra', `${fmt(r.repro)} ${r.likes ? 'likes' : 'reproducciones'}`));
+  if (r.juego) d.appendChild(el('span', 'dato juego', r.juego));
+  if (r.formato) d.appendChild(el('span', 'dato', r.formato));
+  d.appendChild(el('span', 'dato', 'Publicado el ' + fechaCorta(r.fecha)));
+  fi.appendChild(d);
+  if (r.nuevo) { const t = tendDe(r); const n = el('p', 'linea-nuevo' + (t ? ' tend' : '')); n.append(el('b', null, t ? 'Tendencia: ' : 'Formato nuevo: '), document.createTextNode(t || r.nuevo)); fi.appendChild(n); }
+  if (r.rep) fi.appendChild(el('p', 'veredicto' + (esSi(r) ? ' si' : ''), esSi(r) ? r.rep.replace(/^S[ií]\s*[–-]\s*/, '') : r.rep));
+  const ac = el('div', 'acciones');
+  if (r.giantx) ac.appendChild(el('span', 'sello ' + r.giantx.toLowerCase().split(' ')[0], r.giantx));
+  const lh = el('a', 'hacer', r.giantx ? 'Cambiar estado' : 'Lo hacemos'); lh.href = celda(r.fila); lh.target = '_blank'; lh.rel = 'noopener'; lh.title = 'Abre su fila en la hoja para marcarla: En producción, Publicada o Descartada';
+  const a = el('a', 'abrir', 'Abrir en ' + r.plataforma); a.href = r.enlace; a.target = '_blank'; a.rel = 'noopener';
+  ac.append(lh, a); fi.appendChild(ac);
+  card.append(mini, fi);
+  return card;
+}
+
 function draw() {
   pintarModas();
   pintarJuegos();
   const orden = $('f-orden').value;
-  const rows = filtrados(false).sort((a, b) => orden === 'repro' ? b.repro - a.repro : orden === 'fecha' ? b.fecha.localeCompare(a.fecha) || b.veces - a.veces : b.veces - a.veces);
-  $('count').textContent = rows.length + (rows.length === 1 ? ' publicación' : ' publicaciones');
+  const rows = filtrados(false).sort((a, b) =>
+    orden === 'repro' ? b.repro - a.repro :
+    orden === 'fecha' ? b.fecha.localeCompare(a.fecha) || b.veces - a.veces :
+    orden === 'radar' ? b.radar.localeCompare(a.radar) || b.veces - a.veces :
+    b.veces - a.veces);
+  const nuevos = vistoAntes ? rows.filter(r => r.radar > vistoAntes).length : 0;
+  $('count').textContent = rows.length + (rows.length === 1 ? ' publicación' : ' publicaciones') + (nuevos ? ` · ${nuevos} nuevas` : '');
   const grid = $('grid'); grid.replaceChildren();
   if (!rows.length) { grid.appendChild(el('p', 'vacio', 'Nada con estos filtros. Prueba con otro periodo o con todos los juegos.')); return; }
-  for (const r of rows) {
-    const card = el('article', 'pieza');
-    const v = el('div', 'video' + (r.likes ? ' foto' : ''));
-    const bug = el('div', 'bug', '×' + veces(r.veces)); bug.appendChild(el('small', null, r.likes ? 'su mediana de likes' : 'su mediana')); bug.setAttribute('aria-label', `${veces(r.veces)} veces su mediana${r.likes ? ' de likes' : ''}`);
-    const top = el('div', 'marcador'); top.append(bug, el('span', null, `${fmt(r.repro)} ${r.likes ? 'likes' : 'reproducciones'}`));
-    const src = embed(r);
-    if (src) { const f = document.createElement('iframe'); f.src = src; f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = r.desc || r.cuenta; v.appendChild(f); }
-    const fi = el('div', 'ficha');
-    const q = el('div', 'quien'); q.append(el('b', null, r.cuenta), el('span', null, r.plataforma));
-    fi.appendChild(q);
-    fi.appendChild(el('p', 'tema', r.desc));
-    const d = el('div', 'datos');
-    if (r.juego) d.appendChild(el('span', 'dato juego', r.juego));
-    if (r.formato) d.appendChild(el('span', 'dato', r.formato));
-    d.appendChild(el('span', 'dato', 'Publicado el ' + fechaCorta(r.fecha)));
-    fi.appendChild(d);
-    if (r.nuevo) { const t = tendDe(r); const n = el('p', 'nuevo'); n.append(el('b', null, t ? 'Tendencia: ' : 'Formato nuevo: '), document.createTextNode(t || r.nuevo)); fi.appendChild(n); }
-    if (r.rep) fi.appendChild(el('p', 'veredicto' + (esSi(r) ? ' si' : ''), esSi(r) ? r.rep.replace(/^S[ií]\s*[–-]\s*/, '') : r.rep));
-    const h = el('div', 'hacer');
-    if (r.giantx) h.appendChild(el('span', 'sello ' + r.giantx.toLowerCase().split(' ')[0], r.giantx));
-    const lh = el('a', null, r.giantx ? 'Cambiar estado' : 'Lo hacemos'); lh.href = celda(r.fila); lh.target = '_blank'; lh.rel = 'noopener'; lh.title = 'Abre su fila en la hoja para marcarla: En producción, Publicada o Descartada';
-    const a = el('a', 'abrir', 'Abrir en ' + r.plataforma); a.href = r.enlace; a.target = '_blank'; a.rel = 'noopener'; a.style.border = '0'; a.style.fontWeight = '400';
-    h.append(lh, a); fi.appendChild(h);
-    card.append(top, v, fi); grid.appendChild(card);
+  const grupos = orden === 'radar' ? [...new Set(rows.map(r => r.radar))].map(k => [k, rows.filter(r => r.radar === k)]) : [['', rows]];
+  for (const [k, lista] of grupos) {
+    const sec = el('section', 'grupo');
+    if (k) { const h = el('h2', null, 'Radar del ' + fechaLarga(k)); h.appendChild(el('small', null, lista.length + (lista.length === 1 ? ' publicación' : ' publicaciones') + (vistoAntes && k > vistoAntes ? ' · nuevo desde tu última visita' : ''))); sec.appendChild(h); }
+    const mesa = el('div', 'mesa'); lista.forEach(r => mesa.appendChild(tarjeta(r, !!k)));
+    sec.appendChild(mesa); grid.appendChild(sec);
   }
 }
 
 ['f-periodo', 'f-plat', 'f-modo', 'f-orden'].forEach(id => $(id).addEventListener('change', draw));
+$('btn-filtros').addEventListener('click', () => { const ab = $('barra').classList.toggle('abierta'); $('btn-filtros').setAttribute('aria-expanded', String(ab)); });
 
 window.radarDatos = resp => {
   if (!resp || resp.status === 'error') { $('grid').innerHTML = '<p class="vacio">No se puede leer la hoja de datos. Compártela como «Cualquier persona con el enlace: lector».</p>'; return; }
@@ -247,14 +320,18 @@ window.radarDatos = resp => {
     repro: num(c[5]), veces: num(c[6]), formato: txt(c[7]), desc: txt(c[8]), enlace: txt(c[9]), nuevo: txt(c[10]), rep: txt(c[11]), likes: txt(c[12]) === 'likes'
   }));
   const dias = [...new Set(RADAR.map(r => r.radar))].sort().reverse();
+  vistoAntes = leer('radarVisto');
+  if (dias[0]) guardar('radarVisto', dias[0]);
   const sel = $('f-periodo'); sel.replaceChildren();
   sel.add(new Option('Últimos 7 días', '7')); sel.add(new Option('Últimos 30 días', '30'));
   dias.forEach(s => sel.add(new Option('Radar del ' + fechaCorta(s), s)));
   sel.add(new Option('Todo el histórico', 'todo'));
   sel.value = RADAR.some(r => r.radar >= desde(7)) ? '7' : (dias[0] || 'todo');
+  const tendActivas = new Set(RADAR.filter(r => tendDe(r) && r.radar >= desde(14)).map(r => tendDe(r).toLowerCase())).size;
+  const enProd = RADAR.filter(r => /^en prod/i.test(r.giantx)).length, publicadas = RADAR.filter(r => /^publicada/i.test(r.giantx)).length;
   const k = $('kpis'); k.replaceChildren();
-  for (const [v, l] of [[RADAR.filter(esSi).length, 'replicables'], [new Set(RADAR.filter(r => tendDe(r) && r.radar >= desde(14)).map(r => tendDe(r).toLowerCase())).size, 'tendencias activas'], [RADAR.filter(r => r.giantx).length, 'hechas por GIANTX'], [dias[0] ? fechaCorta(dias[0]) : '—', 'último radar']]) { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); k.appendChild(d); }
-  $('pie').textContent = 'El multiplicador compara cada publicación con la mediana de su cuenta: reproducciones en los vídeos y likes en los carruseles de Instagram. Las cifras son las del día del radar.';
+  for (const [v, l] of [[tendActivas, 'tendencias activas'], [RADAR.filter(esSi).length, 'replicables'], [`${enProd} / ${publicadas}`, 'en producción / publicadas'], [dias[0] ? fechaCorta(dias[0]) : '—', 'último radar']]) { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); k.appendChild(d); }
+  $('pie').textContent = 'El multiplicador compara cada publicación con la mediana de su cuenta: reproducciones en los vídeos y likes en los carruseles de Instagram. Las cifras son las del día del radar. Pulsa la miniatura para ver la publicación aquí mismo.';
   draw();
 };
 const sc = document.createElement('script');
